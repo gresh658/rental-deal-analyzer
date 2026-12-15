@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rental Deal Analyzer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <h1>Rental Deal Analyzer</h1>
+    <nav>
+      <a href="#analyze">Analyze</a>
+      <a href="#deals">Saved deals <span id="dealCount" class="pill">0</span></a>
+      <button type="button" id="openSettings" class="btn ghost">Targets &amp; defaults</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="analyze">
+  <div class="layout">
+    <form id="dealForm" autocomplete="off" novalidate>
+      <section class="card">
+        <div class="card-head">
+          <h2>Property</h2>
+          <span id="editingLabel" class="muted small"></span>
+        </div>
+        <div class="field full">
+          <label for="address">Address</label>
+          <div class="row">
+            <input id="address" name="address" type="text" placeholder="123 Main St, Fort Lauderdale, FL 33301">
+            <a id="zillowLink" class="btn secondary disabled" target="_blank" rel="noopener noreferrer" aria-disabled="true">Open on Zillow ↗</a>
+          </div>
+          <p class="help">Open the listing, then copy the Zestimate and Rent Zestimate into the fields below.</p>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="price">Purchase price / value</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="price" name="price" type="number" min="0" step="1000" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="rent">Monthly rent</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="rent" name="rent" type="number" min="0" step="25" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="otherIncome">Other income / mo</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="otherIncome" name="otherIncome" type="number" min="0" step="10" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field trio">
+            <div><label for="beds">Beds</label><input id="beds" name="beds" type="number" min="0" step="1"></div>
+            <div><label for="baths">Baths</label><input id="baths" name="baths" type="number" min="0" step="0.5"></div>
+            <div><label for="sqft">Sq ft</label><input id="sqft" name="sqft" type="number" min="0" step="10"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Fixed costs</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="taxes">Property tax / yr</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="taxes" name="taxes" type="number" min="0" step="100" inputmode="decimal"></div>
+          </div>
+          <div class="field">
+            <label for="insurance">Insurance / yr</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="insurance" name="insurance" type="number" min="0" step="100" inputmode="decimal"></div>
+            <p class="help">South Florida premiums run high; get a quote if you can.</p>
+          </div>
+          <div class="field">
+            <label for="hoa">HOA / mo</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="hoa" name="hoa" type="number" min="0" step="10" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field">
+            <label for="utilities">Owner-paid utilities / mo</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="utilities" name="utilities" type="number" min="0" step="10" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Financing</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="downPct">Down payment</label>
+            <div class="input-wrap"><input id="downPct" name="downPct" type="number" min="0" max="100" step="0.5"><span class="post">%</span></div>
+          </div>
+          <div class="field">
+            <label for="rate">Interest rate</label>
+            <div class="input-wrap"><input id="rate" name="rate" type="number" min="0" step="0.125"><span class="post">%</span></div>
+          </div>
+          <div class="field">
+            <label for="term">Loan term</label>
+            <div class="input-wrap"><input id="term" name="term" type="number" min="1" step="1"><span class="post">yrs</span></div>
+          </div>
+          <div class="field">
+            <label for="closingPct">Closing costs</label>
+            <div class="input-wrap"><input id="closingPct" name="closingPct" type="number" min="0" step="0.5"><span class="post">% of price</span></div>
+          </div>
+          <div class="field">
+            <label for="rehab">Up-front repairs</label>
+            <div class="input-wrap"><span class="pre">$</span><input id="rehab" name="rehab" type="number" min="0" step="500" inputmode="decimal" placeholder="0"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Operating assumptions</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="vacancyPct">Vacancy</label>
+            <div class="input-wrap"><input id="vacancyPct" name="vacancyPct" type="number" min="0" max="100" step="0.5"><span class="post">% of rent</span></div>
+          </div>
+          <div class="field">
+            <label for="mgmtPct">Property management</label>
+            <div class="input-wrap"><input id="mgmtPct" name="mgmtPct" type="number" min="0" max="100" step="0.5"><span class="post">% of collected</span></div>
+          </div>
+          <div class="field">
+            <label for="maintPct">Maintenance</label>
+            <div class="input-wrap"><input id="maintPct" name="maintPct" type="number" min="0" max="100" step="0.5"><span class="post">% of rent</span></div>
+          </div>
+          <div class="field">
+            <label for="capexPct">CapEx reserve</label>
+            <div class="input-wrap"><input id="capexPct" name="capexPct" type="number" min="0" max="100" step="0.5"><span class="post">% of rent</span></div>
+          </div>
+        </div>
+        <div class="field full">
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Condition, neighborhood, listing link…"></textarea>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="submit" class="btn primary" id="saveBtn">Save deal</button>
+        <button type="button" class="btn secondary" id="saveAsNewBtn" hidden>Save as new</button>
+        <button type="button" class="btn ghost" id="newDealBtn">New deal</button>
+      </div>
+    </form>
+
+    <aside class="results" aria-live="polite">
+      <section class="card" id="verdictCard">
+        <div id="verdict" class="verdict na">Enter a price and rent to see the analysis.</div>
+        <div id="metrics" class="metrics"></div>
+      </section>
+      <section class="card">
+        <h2>Monthly breakdown</h2>
+        <table class="breakdown" id="breakdown"></table>
+      </section>
+      <section class="card">
+        <h2>Cash needed to close</h2>
+        <table class="breakdown" id="cashTable"></table>
+      </section>
+    </aside>
+  </div>
+
+  <section class="card deals" id="deals">
+    <div class="card-head">
+      <h2>Saved deals</h2>
+      <div class="row tight">
+        <button type="button" class="btn primary" id="compareBtn" disabled>Compare selected</button>
+        <button type="button" class="btn secondary" id="exportBtn">Export</button>
+        <label class="btn secondary" for="importFile">Import</label>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <p class="muted small">Deals are stored only in this browser. Use Export to back them up or move them to another device. Tick 2–4 deals to compare them.</p>
+    <div class="table-scroll">
+      <table class="deal-table" id="dealTable"></table>
+    </div>
+    <p id="noDeals" class="empty">No saved deals yet.</p>
+  </section>
+
+  <section class="card" id="comparePanel" hidden>
+    <div class="card-head">
+      <h2>Comparison</h2>
+      <button type="button" class="btn ghost" id="closeCompare">Close</button>
+    </div>
+    <div class="table-scroll">
+      <table class="compare-table" id="compareTable"></table>
+    </div>
+    <p class="muted small">The best value in each row is highlighted.</p>
+  </section>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h2>Your buy criteria</h2>
+    <p class="muted small">Metrics are graded green when they meet these targets, yellow when close, red when well short.</p>
+    <div class="grid">
+      <div class="field"><label for="t_cashFlow">Min cash flow / mo</label><div class="input-wrap"><span class="pre">$</span><input id="t_cashFlow" name="cashFlow" type="number" step="25"></div></div>
+      <div class="field"><label for="t_coc">Min cash-on-cash</label><div class="input-wrap"><input id="t_coc" name="coc" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="t_cap">Min cap rate</label><div class="input-wrap"><input id="t_cap" name="cap" type="number" step="0.25"><span class="post">%</span></div></div>
+      <div class="field"><label for="t_dscr">Min DSCR</label><input id="t_dscr" name="dscr" type="number" step="0.05"></div>
+      <div class="field"><label for="t_onePct">Min rent-to-price</label><div class="input-wrap"><input id="t_onePct" name="onePct" type="number" step="0.05"><span class="post">%</span></div></div>
+    </div>
+    <h2>Default assumptions for new deals</h2>
+    <div class="grid">
+      <div class="field"><label for="d_downPct">Down payment</label><div class="input-wrap"><input id="d_downPct" name="downPct" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_rate">Interest rate</label><div class="input-wrap"><input id="d_rate" name="rate" type="number" step="0.125"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_term">Loan term</label><div class="input-wrap"><input id="d_term" name="term" type="number" step="1"><span class="post">yrs</span></div></div>
+      <div class="field"><label for="d_closingPct">Closing costs</label><div class="input-wrap"><input id="d_closingPct" name="closingPct" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_vacancyPct">Vacancy</label><div class="input-wrap"><input id="d_vacancyPct" name="vacancyPct" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_mgmtPct">Management</label><div class="input-wrap"><input id="d_mgmtPct" name="mgmtPct" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_maintPct">Maintenance</label><div class="input-wrap"><input id="d_maintPct" name="maintPct" type="number" step="0.5"><span class="post">%</span></div></div>
+      <div class="field"><label for="d_capexPct">CapEx</label><div class="input-wrap"><input id="d_capexPct" name="capexPct" type="number" step="0.5"><span class="post">%</span></div></div>
+    </div>
+    <div class="actions">
+      <button value="save" class="btn primary">Save</button>
+      <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+      <button type="button" class="btn ghost right" id="resetSettings">Reset to factory values</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="wrap muted small foot">
+  Estimates only, not financial advice. Verify taxes, insurance and rents before buying.
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
